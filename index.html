@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#bfe9f2" />
+  <title>夢想學習島 Dream Island</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏝️</text></svg>" />
+  <script type="module" crossorigin src="./assets/main-n_brvKph.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/catalog-8OIfoKuF.js">
+  <link rel="stylesheet" crossorigin href="./assets/main-CHaBFdmA.css">
+</head>
+<body>
+  <div id="app">
+    <canvas id="game"></canvas>
+
+    <!-- 登入畫面 -->
+    <div id="start" class="overlay">
+      <div class="card start-card" id="loginCard">
+        <div class="logo">🏝️</div>
+        <h1>夢想學習島</h1>
+        <p class="sub">Dream Island</p>
+        <label class="field">我的暱稱
+          <input id="loginName" maxlength="12" placeholder="例如：小晴" autocomplete="username" />
+        </label>
+        <div class="field">我的密碼（數字）</div>
+        <div class="pin-dots" id="pinDots"><i></i><i></i><i></i><i></i></div>
+        <div class="pin-pad" id="pinPad"></div>
+        <p class="login-msg" id="loginMsg" role="alert"></p>
+        <button id="loginBtn" class="big-btn primary">登入，出發去島上！</button>
+        <p class="hint">忘記密碼請找老師。<a href="./teacher.html" class="teacher-link">教師後台</a></p>
+      </div>
+      <div class="card start-card hidden" id="setupCard">
+        <div class="logo">🌱</div>
+        <h1 id="setupTitle">歡迎！</h1>
+        <p class="sub">第一次來，先幫你的島取名字、選一個角色</p>
+        <label class="field">島嶼名字
+          <input id="islandName" maxlength="10" placeholder="夢想學習島" />
+        </label>
+        <div class="field">選擇角色</div>
+        <div id="presets" class="presets"></div>
+        <p class="hint">之後可以在衣櫥換衣服和配件。島長會送你一間小房子和一顆寵物蛋！</p>
+        <button id="setupBtn" class="big-btn primary">完成，出發！</button>
+      </div>
+    </div>
+
+    <!-- 上方資訊列 -->
+    <div id="hud" class="hidden">
+      <div class="top-left">
+        <div class="chip island-chip"><span id="netDot" class="net-dot" title="連線狀態"></span><span>🏝️</span><span id="islandLabel">夢想學習島</span><span id="peopleCount" class="people hidden"></span></div>
+        <div class="chip"><span>🪙</span><span id="coins">0</span></div>
+        <div class="chip"><span>💎</span><span id="gems">0</span></div>
+        <div class="chip mat-chip"><span>🪵</span><span id="wood">0</span><span>🪨</span><span id="stone">0</span></div>
+        <div class="chip daily-chip" id="dailyChip"><span>📅</span><span id="dailyText">0/5</span></div>
+      </div>
+      <div class="top-right">
+        <button class="round-btn" id="zoomIn" aria-label="放大">＋</button>
+        <button class="round-btn" id="zoomOut" aria-label="縮小">－</button>
+        <button class="round-btn" id="chatBtn" aria-label="打招呼">💬</button>
+        <button class="round-btn" id="menuBtn" aria-label="選單">🎒</button>
+        <button class="round-btn" id="settingsBtn" aria-label="設定">⚙️</button>
+      </div>
+      <canvas id="minimap" width="200" height="176" aria-label="小地圖"></canvas>
+
+      <div id="joystick" aria-label="虛擬搖桿"><div class="knob"></div></div>
+
+      <div class="actions">
+        <button class="act-btn" data-act="wave"><span>👋</span>揮手</button>
+        <button class="act-btn" data-act="dance"><span>💃</span>跳舞</button>
+        <button class="act-btn" data-act="celebrate"><span>🎉</span>慶祝</button>
+        <button class="act-btn" data-act="run" id="runBtn"><span>👟</span>跑步</button>
+        <button class="act-btn home" data-act="home"><span>🏠</span>回家</button>
+        <button class="act-btn learn" data-act="learn"><span>📚</span>學習</button>
+      </div>
+
+      <button id="prompt" class="prompt hidden"></button>
+    </div>
+
+    <!-- 對話框 -->
+    <div id="dialog" class="overlay hidden">
+      <div class="card dialog-card">
+        <div class="speaker" id="dlgSpeaker"></div>
+        <div class="dlg-line">
+          <button class="speak-btn" id="dlgSpeak" aria-label="播放語音">🔊</button>
+          <p id="dlgText"></p>
+        </div>
+        <div class="dlg-choices" id="dlgChoices"></div>
+        <div class="dlg-nav">
+          <button class="big-btn" id="dlgNext">下一句 ▶</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 設定 -->
+    <div id="settings" class="overlay hidden">
+      <div class="card settings-card">
+        <h2>⚙️ 設定</h2>
+        <label class="toggle"><input type="checkbox" id="setQuality" /> 精緻畫質（較舊的平板請關閉）</label>
+        <label class="toggle"><input type="checkbox" id="setMotion" /> 減少動畫</label>
+        <label class="toggle"><input type="checkbox" id="setLarge" /> 大字體</label>
+        <label class="toggle"><input type="checkbox" id="setContrast" /> 高對比</label>
+        <label class="field">語音速度
+          <input type="range" id="setRate" min="0.6" max="1.3" step="0.1" />
+        </label>
+        <p class="hint">變更畫質後會重新載入。</p>
+        <button class="big-btn" id="logoutBtn">登出</button>
+        <button class="big-btn primary" id="settingsClose">完成</button>
+      </div>
+    </div>
+
+    <div id="phrases" class="phrases hidden"></div>
+    <div id="toast" class="toast hidden"></div>
+    <div id="fade" class="fade"></div>
+
+    <!-- 不支援 WebGL 時的備援畫面 -->
+    <div id="nowebgl" class="overlay hidden">
+      <div class="card">
+        <h1>🏝️ 夢想學習島</h1>
+        <p>這台裝置的瀏覽器目前無法顯示 3D 畫面。</p>
+        <p>請改用最新版 Chrome 或 Edge。</p>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
